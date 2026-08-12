@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="採寸">
+<meta name="theme-color" content="#0f1115">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<title>採寸レコーダー | セキスイハイム／ファミエス</title>
+<style>
+:root{
+  --bg:#0f1115; --card:#181c23; --card2:#1f242d; --line:#2c333e;
+  --txt:#e8ecf2; --sub:#98a2b3; --acc:#4f9cf9; --acc2:#1e5fb5;
+  --ok:#3ec98a; --warn:#f5a623; --ng:#ef5b5b;
+  --r:12px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
+  font-size:16px;line-height:1.5}
+body{padding-bottom:86px}
+button,input,select,textarea{font-family:inherit;font-size:16px}
+
+/* header */
+header{position:sticky;top:0;z-index:30;background:rgba(15,17,21,.94);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+  padding:calc(env(safe-area-inset-top) + 10px) 12px 10px}
+.hrow{display:flex;align-items:center;gap:8px}
+.htitle{font-size:15px;font-weight:700;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hsub{font-size:11px;color:var(--sub);margin-top:2px}
+.badge{font-size:11px;background:var(--acc2);color:#fff;border-radius:99px;padding:2px 9px;white-space:nowrap}
+
+/* tabs */
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;padding:7px 13px;border-radius:99px;border:1px solid var(--line);
+  background:var(--card);color:var(--sub);font-size:13px;font-weight:600;white-space:nowrap}
+.tab.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.tab .n{font-size:11px;opacity:.85;margin-left:4px}
+
+main{padding:12px}
+.view{display:none}.view.on{display:block}
+
+/* generic */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:13px;margin-bottom:10px}
+.card h3{margin:0 0 8px;font-size:14px;font-weight:700}
+label.f{display:block;margin-bottom:11px}
+label.f>span{display:block;font-size:12px;color:var(--sub);margin-bottom:4px;font-weight:600}
+label.f>span .u{color:#6b7686;font-weight:400}
+input[type=text],input[type=number],input[type=date],select,textarea{
+  width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);
+  background:var(--card2);color:var(--txt);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--acc)}
+textarea{min-height:64px;resize:vertical}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--sub) 50%),linear-gradient(135deg,var(--sub) 50%,transparent 50%);
+  background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:11px 15px;border-radius:10px;border:1px solid var(--line);
+  background:var(--card2);color:var(--txt);font-weight:700;font-size:14px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.dngr{background:transparent;border-color:#5c2b2b;color:var(--ng)}
+.btn.wide{width:100%}
+.btn:active{opacity:.7}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.muted{color:var(--sub);font-size:12px}
+.empty{text-align:center;color:var(--sub);font-size:13px;padding:26px 10px;border:1px dashed var(--line);border-radius:var(--r)}
+
+/* item cards */
+.item{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:9px}
+.item .t{display:flex;align-items:baseline;gap:7px;margin-bottom:5px}
+.item .ty{font-size:14px;font-weight:700}
+.item .lo{font-size:12px;color:var(--sub);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .vals{font-size:12.5px;color:#c3ccd8;word-break:break-all;line-height:1.7}
+.item .vals b{color:var(--txt);font-weight:600}
+.item .acts{display:flex;gap:7px;margin-top:9px}
+.item .acts .btn{padding:7px 12px;font-size:12.5px;flex:0 0 auto}
+.chipdir{font-size:10.5px;border:1px solid var(--line);border-radius:99px;padding:1px 7px;color:var(--sub)}
+
+/* type picker */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tybtn{padding:14px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card2);
+  color:var(--txt);font-size:13.5px;font-weight:700;text-align:left;line-height:1.35}
+.tybtn small{display:block;color:var(--sub);font-size:11px;font-weight:400;margin-top:3px}
+
+/* sheet */
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;display:none}
+.mask.on{display:block}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--bg);
+  border-top-left-radius:18px;border-top-right-radius:18px;border-top:1px solid var(--line);
+  max-height:92vh;display:none;flex-direction:column}
+.sheet.on{display:flex}
+.sheet .sh{display:flex;align-items:center;gap:10px;padding:14px;border-bottom:1px solid var(--line)}
+.sheet .sh b{flex:1;font-size:15px}
+.sheet .sb{overflow:auto;padding:14px;-webkit-overflow-scrolling:touch}
+.sheet .sf{padding:12px 14px calc(env(safe-area-inset-bottom) + 14px);border-top:1px solid var(--line);display:flex;gap:8px}
+.sheet .sf .btn{flex:0 0 auto;white-space:nowrap;padding:12px 14px}
+.sheet .sf .btn.wide{flex:1 1 auto;width:auto}
+.x{width:34px;height:34px;border-radius:99px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font-size:17px;line-height:1}
+
+/* nav */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;
+  background:rgba(15,17,21,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:none;color:var(--sub);padding:9px 4px 8px;font-size:10.5px;font-weight:700}
+nav button .i{display:block;font-size:19px;line-height:1.25}
+nav button.on{color:var(--acc)}
+
+pre.out{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:11px;
+  font-size:11px;line-height:1.6;max-height:44vh;overflow:auto;white-space:pre-wrap;word-break:break-all;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.warnbar{background:#43301a;border:1px solid #7a5a2a;color:#ffd79a;font-size:12px;padding:9px 11px;border-radius:10px;margin-bottom:10px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:90;
+  background:var(--ok);color:#06301c;font-weight:700;font-size:13px;padding:9px 16px;border-radius:99px;
+  opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.sect{font-size:12px;font-weight:700;color:var(--sub);margin:16px 0 7px;letter-spacing:.04em}
+
+/* photos */
+.phbox{border:1px solid var(--line);border-radius:10px;padding:11px;margin:2px 0 14px;background:var(--card2)}
+.phbox>.lbl{font-size:12px;color:var(--sub);font-weight:700;margin-bottom:8px;display:block}
+.phgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:9px}
+.phgrid:empty{display:none}
+.th{position:relative;aspect-ratio:1;border-radius:9px;overflow:hidden;border:1px solid var(--line);background:#000}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th .cap{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.85));
+  color:#fff;font-size:10px;padding:10px 5px 3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.strip{display:flex;gap:6px;margin-top:9px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.strip::-webkit-scrollbar{display:none}
+.strip .th{flex:0 0 64px;width:64px;height:64px;aspect-ratio:auto}
+.viewer{position:fixed;inset:0;z-index:80;background:#000;display:none;flex-direction:column}
+.viewer.on{display:flex}
+.viewer .vh{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 12px 10px;background:#111}
+.viewer .vh b{flex:1;font-size:13px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.viewer .vi{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.viewer .vi img{max-width:100%;max-height:100%;object-fit:contain}
+.viewer .vf{padding:10px 12px calc(env(safe-area-inset-bottom) + 12px);background:#111;display:flex;gap:8px;align-items:center}
+.viewer .vf input{flex:1}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hrow">
+    <div style="flex:1;min-width:0">
+      <div class="htitle" id="hTitle">物件が未選択です</div>
+      <div class="hsub" id="hSub">「物件」タブから新規作成してください</div>
+    </div>
+    <span class="badge" id="hCount">0件</span>
+  </div>
+  <div class="tabs" id="catTabs"></div>
+</header>
+
+<main>
+  <!-- 物件 -->
+  <section class="view" id="v-proj">
+    <div id="storeWarn"></div>
+    <button class="btn pri wide" id="btnNewProj" style="margin-bottom:12px">＋ 新しい物件を作る</button>
+    <div class="sect">物件一覧</div>
+    <div id="projList"></div>
+    <div class="sect">データの読み込み</div>
+    <div class="card">
+      <p class="muted" style="margin:0 0 9px">以前書き出したZIP／JSONを読み込んで続きから入力できます（ZIPなら写真も復元されます）。</p>
+      <input type="file" id="fileIn" accept=".json,.zip,application/json,application/zip" style="display:none">
+      <button class="btn wide" id="btnImport">JSONファイルを読み込む</button>
+    </div>
+  </section>
+
+  <!-- 入力 -->
+  <section class="view" id="v-input">
+    <div id="itemList"></div>
+    <button class="btn pri wide" id="btnAdd" style="margin-top:6px">＋ この分類に項目を追加</button>
+    <button class="btn wide" id="btnDup" style="margin-top:8px">↺ 直前の項目を複製して追加</button>
+  </section>
+
+  <!-- 出力 -->
+  <section class="view" id="v-out">
+    <div class="card">
+      <h3>AIに渡す出力</h3>
+      <p class="muted" style="margin:0 0 10px">写真つきで渡すならZIP。テキストだけならMarkdownをコピーしてチャットに貼り付けてください。</p>
+      <button class="btn pri wide" id="btnZip" style="margin-bottom:8px">📦 ZIPで保存（寸法＋写真ぜんぶ）</button>
+      <div class="row" style="margin-bottom:8px">
+        <button class="btn" id="btnCopyMd">Markdownをコピー</button>
+        <button class="btn" id="btnDlMd">.md 保存</button>
+      </div>
+      <div class="row">
+        <button class="btn" id="btnCopyJson">JSONをコピー</button>
+        <button class="btn" id="btnDlJson">.json 保存</button>
+      </div>
+      <p class="muted" id="phStat" style="margin:10px 0 0"></p>
+    </div>
+    <div class="card" id="chkCard"></div>
+    <div class="sect">Markdown プレビュー</div>
+    <pre class="out" id="preMd"></pre>
+    <div class="sect">JSON プレビュー</div>
+    <pre class="out" id="preJson"></pre>
+  </section>
+</main>
+
+<nav>
+  <button data-v="proj" class="on"><span class="i">🏠</span>物件</button>
+  <button data-v="input"><span class="i">📏</span>採寸入力</button>
+  <button data-v="out"><span class="i">📤</span>出力</button>
+</nav>
+
+<div class="mask" id="mask"></div>
+<div class="sheet" id="sheet">
+  <div class="sh"><b id="shTitle">編集</b><button class="x" id="shClose">✕</button></div>
+  <div class="sb" id="shBody"></div>
+  <div class="sf" id="shFoot"></div>
+</div>
+<div class="viewer" id="viewer">
+  <div class="vh"><b id="vTitle">写真</b><button class="x" id="vClose">✕</button></div>
+  <div class="vi"><img id="vImg" alt=""></div>
+  <div class="vf">
+    <input type="text" id="vCap" placeholder="写真のメモ（例: 軒先の厚みを実測）">
+    <button class="btn" id="vSave">保存</button>
+    <button class="btn dngr" id="vDel">削除</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   採寸レコーダー — セキスイハイム／ファミエス 現地採寸用
+   単位は原則 mm。高さ基準は GL（地盤面）、屋内は FL（床面）。
+   ============================================================ */
+
+const $  = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>Array.from(r.querySelectorAll(s));
+const uid = ()=> Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4);
+
+/* ---------- 分類 ---------- */
+const CATS = [
+  {id:'gen',  label:'建物全体'},
+  {id:'noki', label:'軒・ポーチ・壁'},
+  {id:'open', label:'開口部'},
+  {id:'roof', label:'屋根・バルコニー'},
+  {id:'eq',   label:'設備・付帯'},
+];
+
+/* ---------- 共通フィールド（全項目に自動付与） ---------- */
+const COMMON = [
+  {k:'loc', l:'位置・名称', t:'text', ph:'例: 南面 リビング前'},
+  {k:'dir', l:'方位',       t:'sel',  opts:['','北','東','南','西','北東','南東','南西','北西']},
+  {k:'fl',  l:'階',         t:'sel',  opts:['','1F','2F','3F','屋上','共通']},
+];
+const TAIL = [
+  {k:'photo', l:'写真番号・ファイル名', t:'text', ph:'例: IMG_0231'},
+  {k:'note',  l:'備考',                t:'area', ph:'気づいたこと、既存の傷み、特記事項など'},
+];
+
+/* ---------- 部位テンプレート ----------
+   t: num=数値 / text=文字 / sel=選択 / area=複数行
+   u: 単位表示   hint: 入力補足                              */
+const TYPES = {
+
+/* === 建物全体 === */
+outline:{cat:'gen',label:'建物概要',desc:'型式・全体寸法',fields:[
+  {k:'maker',l:'建物型式・シリーズ',t:'text',ph:'例: セキスイハイム パルフェ / ファミエス'},
+  {k:'W',l:'総幅（桁行方向）',t:'num',u:'mm',hint:'外壁外面〜外面'},
+  {k:'D',l:'総奥行（梁間方向）',t:'num',u:'mm',hint:'外壁外面〜外面'},
+  {k:'unit',l:'ユニット割・グリッド',t:'text',ph:'例: 2.4m×5.4m ユニット4個'},
+  {k:'h1',l:'1階 階高（GL〜2F床）',t:'num',u:'mm'},
+  {k:'h2',l:'2階 階高',t:'num',u:'mm'},
+  {k:'fh',l:'1階 床高（GL〜1F床）',t:'num',u:'mm'},
+  {k:'eave',l:'軒高（GL〜軒天）',t:'num',u:'mm'},
+  {k:'top',l:'最高高さ（GL〜棟）',t:'num',u:'mm'},
+  {k:'gl',l:'GL設定（道路面から）',t:'num',u:'mm',hint:'道路より高ければ＋'},
+]},
+kiso:{cat:'gen',label:'基礎',desc:'立上り・換気口',fields:[
+  {k:'hgt',l:'基礎立上り高さ（GL＋）',t:'num',u:'mm'},
+  {k:'wid',l:'基礎幅（厚み）',t:'num',u:'mm'},
+  {k:'out',l:'外壁面からの出',t:'num',u:'mm',hint:'外壁より基礎が出ている量'},
+  {k:'vent',l:'換気口・基礎パッキン',t:'sel',opts:['','基礎パッキン（連続）','換気口（角型）','換気口（丸型）','不明']},
+  {k:'vpos',l:'換気口位置（壁端から）',t:'text',ph:'例: 東端から900, 2400, 3900'},
+]},
+kabe_gen:{cat:'gen',label:'外壁 仕上げ',desc:'材種・目地割',fields:[
+  {k:'mat',l:'外壁材',t:'text',ph:'例: 磁器タイル / セラミック外壁 / サイディング'},
+  {k:'pw',l:'パネル幅（目地ピッチ）',t:'num',u:'mm'},
+  {k:'ph',l:'パネル高さ',t:'num',u:'mm'},
+  {k:'color',l:'色・柄',t:'text'},
+  {k:'joint',l:'目地位置の基準',t:'text',ph:'例: 出隅から910ピッチ'},
+]},
+
+/* === 軒・ポーチ・壁 === */
+noki:{cat:'noki',label:'軒の出',desc:'平側の軒',fields:[
+  {k:'out',l:'軒の出（外壁面〜軒先）',t:'num',u:'mm',hint:'水平距離。外壁の外面が基準'},
+  {k:'outc',l:'軒の出（壁芯〜軒先）',t:'num',u:'mm',hint:'分かれば。図面照合用'},
+  {k:'th',l:'軒先の厚み（鼻隠し高さ）',t:'num',u:'mm'},
+  {k:'gh',l:'軒天高さ（GL＋）',t:'num',u:'mm'},
+  {k:'len',l:'軒の長さ（見付方向）',t:'num',u:'mm'},
+  {k:'soff',l:'軒天材',t:'text',ph:'例: ケイカル板 / 金属'},
+]},
+kelaba:{cat:'noki',label:'ケラバの出',desc:'妻側の出',fields:[
+  {k:'out',l:'ケラバの出（外壁面〜先端）',t:'num',u:'mm'},
+  {k:'th',l:'破風の高さ（厚み）',t:'num',u:'mm'},
+  {k:'len',l:'ケラバ長さ（流れ方向）',t:'num',u:'mm'},
+]},
+porch:{cat:'noki',label:'玄関ポーチ',desc:'土間・段・屋根',fields:[
+  {k:'w',l:'ポーチ間口（幅）',t:'num',u:'mm'},
+  {k:'d',l:'ポーチ奥行',t:'num',u:'mm'},
+  {k:'fh',l:'ポーチ土間高さ（GL＋）',t:'num',u:'mm'},
+  {k:'step',l:'段数',t:'num',u:'段'},
+  {k:'rise',l:'蹴上（1段の高さ）',t:'num',u:'mm'},
+  {k:'tread',l:'踏面（1段の奥行）',t:'num',u:'mm'},
+  {k:'roofout',l:'ポーチ屋根の出',t:'num',u:'mm'},
+  {k:'roofh',l:'ポーチ屋根 下端高さ（GL＋）',t:'num',u:'mm'},
+  {k:'col',l:'柱の有無・寸法',t:'text',ph:'例: 角柱100×100 1本 / なし'},
+  {k:'fin',l:'土間仕上げ',t:'text',ph:'例: タイル300角'},
+  {k:'wpos',l:'外壁面からポーチ端までの位置',t:'text',ph:'例: 玄関ドア芯から左右へ各900'},
+]},
+hisashi:{cat:'noki',label:'庇（ひさし）',desc:'窓上・勝手口上',fields:[
+  {k:'out',l:'出寸法（壁面から）',t:'num',u:'mm'},
+  {k:'w',l:'幅',t:'num',u:'mm'},
+  {k:'h',l:'取付高さ（GL＋、庇下端）',t:'num',u:'mm'},
+  {k:'th',l:'見付厚み',t:'num',u:'mm'},
+  {k:'over',l:'開口からの左右の出',t:'text',ph:'例: 左右各100'},
+]},
+kabe_sp:{cat:'noki',label:'特殊な壁・凹凸',desc:'袖壁・出隅入隅',fields:[
+  {k:'kind',l:'種別',t:'sel',opts:['','袖壁','ふかし壁','出隅の張出し','入隅（引込み）','塀・目隠し壁','その他']},
+  {k:'len',l:'壁の長さ（見付）',t:'num',u:'mm'},
+  {k:'h',l:'壁の高さ（GL＋、天端まで）',t:'num',u:'mm'},
+  {k:'hb',l:'壁の下端高さ（GL＋）',t:'num',u:'mm'},
+  {k:'off',l:'基準壁面からの出入り',t:'num',u:'mm',hint:'出ていれば＋、引込みは－で入力'},
+  {k:'th',l:'壁の厚み',t:'num',u:'mm'},
+  {k:'from',l:'基準点からの距離',t:'text',ph:'例: 建物南西角から2,730'},
+  {k:'fin',l:'仕上げ',t:'text'},
+]},
+
+/* === 開口部 === */
+mado:{cat:'open',label:'窓',desc:'一般サッシ',fields:[
+  {k:'kind',l:'窓種別',t:'sel',opts:['','引違い（2枚）','引違い（4枚）','縦すべり出し','横すべり出し','FIX（はめ殺し）','上げ下げ','ルーバー','天窓','その他']},
+  {k:'w',l:'幅 W（外寸・枠外）',t:'num',u:'mm'},
+  {k:'h',l:'高さ H（外寸・枠外）',t:'num',u:'mm'},
+  {k:'sill',l:'窓下端高さ',t:'num',u:'mm',hint:'1階はGLから／2階はFLからでも可。基準を備考に'},
+  {k:'base',l:'下端高さの基準',t:'sel',opts:['','GLから','その階のFLから','軒天から']},
+  {k:'edge',l:'壁端からの距離',t:'num',u:'mm',hint:'どちらの端か備考に。例: 東端から'},
+  {k:'edgeref',l:'距離の基準端',t:'text',ph:'例: 建物南東角から'},
+  {k:'sash',l:'サッシ色',t:'text',ph:'例: ブラウン / ホワイト'},
+  {k:'opt',l:'付属',t:'sel',opts:['','なし','網戸','シャッター','雨戸','面格子','シャッター＋網戸']},
+  {k:'glass',l:'ガラス',t:'text',ph:'例: 複層Low-E'},
+]},
+demado:{cat:'open',label:'出窓',desc:'出寸法・屋根形状',fields:[
+  {k:'w',l:'出窓 幅 W',t:'num',u:'mm',hint:'外壁の開口幅'},
+  {k:'h',l:'出窓 高さ H',t:'num',u:'mm'},
+  {k:'out',l:'出寸法 D（壁面から先端）',t:'num',u:'mm'},
+  {k:'wf',l:'先端側の幅',t:'num',u:'mm',hint:'台形出窓なら開口幅より小さい'},
+  {k:'shape',l:'平面形状',t:'sel',opts:['','角型（直角出窓）','台形','弓型（ボウ）','三角']},
+  {k:'sill',l:'下端高さ（GL＋またはFL＋）',t:'num',u:'mm'},
+  {k:'base',l:'下端高さの基準',t:'sel',opts:['','GLから','その階のFLから']},
+  {k:'dai',l:'台輪（下部）の高さ',t:'num',u:'mm'},
+  {k:'roof',l:'出窓屋根の形状',t:'sel',opts:['','片流れ','寄棟','平（フラット）','なし']},
+  {k:'roofout',l:'出窓屋根の出（先端から）',t:'num',u:'mm'},
+  {k:'roofth',l:'出窓屋根の厚み',t:'num',u:'mm'},
+  {k:'edge',l:'壁端からの距離',t:'num',u:'mm'},
+  {k:'edgeref',l:'距離の基準端',t:'text',ph:'例: 南面 西端から'},
+]},
+genkan:{cat:'open',label:'玄関ドア',desc:'ドア・袖・上框',fields:[
+  {k:'kind',l:'種別',t:'sel',opts:['','片開き','親子','袖付き片開き','引戸（片引き）','引戸（引違い）','両開き']},
+  {k:'w',l:'開口幅（枠外）',t:'num',u:'mm'},
+  {k:'h',l:'開口高さ（枠外）',t:'num',u:'mm'},
+  {k:'dw',l:'ドア本体 幅',t:'num',u:'mm'},
+  {k:'sw',l:'袖・子扉の幅',t:'num',u:'mm'},
+  {k:'sh',l:'下枠高さ（ポーチ土間＋）',t:'num',u:'mm'},
+  {k:'ranma',l:'欄間の有無・高さ',t:'text',ph:'例: あり FIX 300'},
+  {k:'edge',l:'壁端からドア芯までの距離',t:'num',u:'mm'},
+  {k:'edgeref',l:'距離の基準端',t:'text'},
+  {k:'color',l:'色・仕様',t:'text'},
+]},
+katteguchi:{cat:'open',label:'勝手口・その他建具',desc:'',fields:[
+  {k:'kind',l:'種別',t:'sel',opts:['','勝手口ドア','テラス戸（掃出し）','シャッター付テラス戸','点検口','その他']},
+  {k:'w',l:'幅 W',t:'num',u:'mm'},
+  {k:'h',l:'高さ H',t:'num',u:'mm'},
+  {k:'sill',l:'下端高さ（GL＋）',t:'num',u:'mm'},
+  {k:'edge',l:'壁端からの距離',t:'num',u:'mm'},
+  {k:'edgeref',l:'距離の基準端',t:'text'},
+]},
+
+/* === 屋根・バルコニー === */
+yane:{cat:'roof',label:'屋根',desc:'形状・勾配・高さ',fields:[
+  {k:'shape',l:'屋根形状',t:'sel',opts:['','切妻','寄棟','片流れ','陸屋根（フラット）','入母屋','招き','複合']},
+  {k:'kobai',l:'勾配',t:'num',u:'寸',hint:'3寸勾配なら3。度で測ったら備考へ'},
+  {k:'mune',l:'棟高さ（GL＋）',t:'num',u:'mm'},
+  {k:'nokiG',l:'軒先高さ（GL＋）',t:'num',u:'mm'},
+  {k:'mat',l:'屋根材',t:'text',ph:'例: スレート / 瓦 / 金属立平'},
+  {k:'faces',l:'屋根面の数',t:'num',u:'面'},
+  {k:'muneL',l:'棟の長さ',t:'num',u:'mm'},
+  {k:'dir2',l:'流れの向き',t:'text',ph:'例: 南北に流れ'},
+]},
+parapet:{cat:'roof',label:'パラペット',desc:'陸屋根の立上り',fields:[
+  {k:'h',l:'パラペット高さ（屋根面から）',t:'num',u:'mm'},
+  {k:'gh',l:'天端高さ（GL＋）',t:'num',u:'mm'},
+  {k:'tw',l:'天端（笠木）幅',t:'num',u:'mm'},
+  {k:'out',l:'外壁面からの出',t:'num',u:'mm'},
+]},
+balcony:{cat:'roof',label:'バルコニー',desc:'出寸法・手すり',fields:[
+  {k:'w',l:'バルコニー幅',t:'num',u:'mm'},
+  {k:'out',l:'出寸法（外壁面から）',t:'num',u:'mm'},
+  {k:'fh',l:'バルコニー床高さ（GL＋）',t:'num',u:'mm'},
+  {k:'hh',l:'手すり高さ（床から天端）',t:'num',u:'mm'},
+  {k:'ghh',l:'手すり天端高さ（GL＋）',t:'num',u:'mm'},
+  {k:'kasa',l:'笠木の幅',t:'num',u:'mm'},
+  {k:'kind',l:'手すり種別',t:'sel',opts:['','壁式（外壁と同材）','アルミ格子','ガラス','スチール','その他']},
+  {k:'edge',l:'壁端からの距離',t:'num',u:'mm'},
+  {k:'edgeref',l:'距離の基準端',t:'text'},
+  {k:'drain',l:'排水（ドレン）位置',t:'text',ph:'例: 東端から300、床面'},
+  {k:'roof',l:'上部の屋根・庇',t:'text',ph:'例: 屋根が900出ている / なし'},
+]},
+
+/* === 設備・付帯 === */
+toi:{cat:'eq',label:'雨樋',desc:'軒樋・縦樋',fields:[
+  {k:'nd',l:'軒樋のサイズ',t:'text',ph:'例: 半丸105'},
+  {k:'td',l:'縦樋の径',t:'num',u:'mm'},
+  {k:'tn',l:'縦樋の本数',t:'num',u:'本'},
+  {k:'tpos',l:'縦樋の位置（壁端から）',t:'text',ph:'例: 南面 西端から300、東端から300'},
+  {k:'toff',l:'壁面からの離れ',t:'num',u:'mm'},
+  {k:'color',l:'色',t:'text'},
+]},
+vent:{cat:'eq',label:'換気フード・給排気口',desc:'',fields:[
+  {k:'size',l:'寸法・径',t:'text',ph:'例: φ150 / 200角'},
+  {k:'x',l:'位置（壁端からの水平距離）',t:'num',u:'mm'},
+  {k:'xref',l:'水平距離の基準端',t:'text',ph:'例: 北面 東端から'},
+  {k:'y',l:'取付高さ（GL＋、中心）',t:'num',u:'mm'},
+  {k:'n',l:'個数',t:'num',u:'個'},
+]},
+kyuto:{cat:'eq',label:'給湯器・室外機',desc:'',fields:[
+  {k:'kind',l:'種別',t:'sel',opts:['','エコキュート貯湯タンク','ヒートポンプユニット','ガス給湯器','エアコン室外機','その他']},
+  {k:'w',l:'幅',t:'num',u:'mm'},
+  {k:'h',l:'高さ',t:'num',u:'mm'},
+  {k:'d',l:'奥行',t:'num',u:'mm'},
+  {k:'x',l:'位置（壁端からの水平距離）',t:'num',u:'mm'},
+  {k:'xref',l:'水平距離の基準端',t:'text'},
+  {k:'base',l:'設置台の高さ（GL＋）',t:'num',u:'mm'},
+  {k:'model',l:'型式・メーカー',t:'text'},
+]},
+sleeve:{cat:'eq',label:'エアコンスリーブ・配管穴',desc:'',fields:[
+  {k:'d',l:'径',t:'num',u:'mm'},
+  {k:'x',l:'位置（壁端からの水平距離）',t:'num',u:'mm'},
+  {k:'xref',l:'水平距離の基準端',t:'text'},
+  {k:'y',l:'高さ（GL＋、中心）',t:'num',u:'mm'},
+  {k:'n',l:'個数',t:'num',u:'個'},
+]},
+gaibu:{cat:'eq',label:'外部コンセント・水栓・照明',desc:'',fields:[
+  {k:'kind',l:'種別',t:'sel',opts:['','外部コンセント','散水栓','立水栓','外部照明','インターホン','ポスト','表札','その他']},
+  {k:'x',l:'位置（壁端からの水平距離）',t:'num',u:'mm'},
+  {k:'xref',l:'水平距離の基準端',t:'text'},
+  {k:'y',l:'取付高さ（GL＋）',t:'num',u:'mm'},
+  {k:'size',l:'寸法',t:'text'},
+]},
+solar:{cat:'eq',label:'太陽光パネル',desc:'',fields:[
+  {k:'face',l:'設置面',t:'text',ph:'例: 南面 片流れ屋根'},
+  {k:'n',l:'枚数',t:'num',u:'枚'},
+  {k:'pw',l:'パネル1枚の幅',t:'num',u:'mm'},
+  {k:'ph',l:'パネル1枚の高さ',t:'num',u:'mm'},
+  {k:'areaW',l:'設置範囲 幅',t:'num',u:'mm'},
+  {k:'areaH',l:'設置範囲 流れ方向長さ',t:'num',u:'mm'},
+  {k:'mune',l:'棟からの離れ',t:'num',u:'mm'},
+  {k:'noki',l:'軒先からの離れ',t:'num',u:'mm'},
+]},
+other:{cat:'eq',label:'その他',desc:'自由に寸法を記録',fields:[
+  {k:'name',l:'対象の名前',t:'text',ph:'例: カーポート柱'},
+  {k:'d1',l:'寸法1',t:'text',ph:'例: 幅 3000'},
+  {k:'d2',l:'寸法2',t:'text'},
+  {k:'d3',l:'寸法3',t:'text'},
+  {k:'d4',l:'寸法4',t:'text'},
+]},
+};
+
+/* ---------- ストレージ ---------- */
+const KEY='sekisui_sunpo_v1';
+let storageOK=true;
+try{localStorage.setItem('__t','1');localStorage.removeItem('__t');}catch(e){storageOK=false;}
+
+function blank(){ return {schemaVersion:1, projects:[], active:null}; }
+function load(){
+  if(!storageOK) return blank();
+  try{ const r=localStorage.getItem(KEY); return r? JSON.parse(r) : blank(); }
+  catch(e){ return blank(); }
+}
+function save(){
+  if(!storageOK) return;
+  try{ localStorage.setItem(KEY, JSON.stringify(DB)); }
+  catch(e){ toast('保存に失敗（容量超過の可能性）'); }
+}
+let DB = load();
+const P = ()=> DB.projects.find(p=>p.id===DB.active) || null;
+
+/* ============================================================
+   写真ストア（IndexedDB）
+   localStorageは容量が小さいため、画像は IndexedDB に保存する。
+   レコード: {id, pid, itemId, blob, cap, ts, w, h, bytes}
+   ============================================================ */
+let IDB=null, photoOK=true;
+function idb(){
+  return new Promise((res,rej)=>{
+    if(IDB) return res(IDB);
+    if(!window.indexedDB){ photoOK=false; return rej(new Error('IndexedDB非対応')); }
+    const r=indexedDB.open('sunpo_photos',1);
+    r.onupgradeneeded=()=>{
+      const d=r.result;
+      if(!d.objectStoreNames.contains('ph')){
+        const s=d.createObjectStore('ph',{keyPath:'id'});
+        s.createIndex('pid','pid'); s.createIndex('itemId','itemId');
+      }
+    };
+    r.onsuccess=()=>{ IDB=r.result; res(IDB); };
+    r.onerror=()=>{ photoOK=false; rej(r.error); };
+  });
+}
+function tx(mode){ return idb().then(d=>d.transaction('ph',mode).objectStore('ph')); }
+async function phPut(rec){ const s=await tx('readwrite'); return new Promise((res,rej)=>{ const q=s.put(rec); q.onsuccess=()=>res(); q.onerror=()=>rej(q.error); }); }
+async function phDel(id){ const s=await tx('readwrite'); return new Promise((res,rej)=>{ const q=s.delete(id); q.onsuccess=()=>res(); q.onerror=()=>rej(q.error); }); }
+async function phAll(){ const s=await tx('readonly'); return new Promise((res,rej)=>{ const q=s.getAll(); q.onsuccess=()=>res(q.result||[]); q.onerror=()=>rej(q.error); }); }
+
+let PH=[];                 // 現在の物件の写真レコード
+const PHURL=new Map();     // id -> objectURL
+function urlOf(rec){
+  if(!PHURL.has(rec.id)) PHURL.set(rec.id, URL.createObjectURL(rec.blob));
+  return PHURL.get(rec.id);
+}
+function dropURLs(){ PHURL.forEach(u=>URL.revokeObjectURL(u)); PHURL.clear(); }
+async function loadPH(){
+  if(!photoOK) { PH=[]; return; }
+  try{
+    const all=await phAll();
+    dropURLs();
+    PH = all.filter(x=>x.pid===DB.active).sort((a,b)=>a.ts-b.ts);
+  }catch(e){ photoOK=false; PH=[]; }
+}
+function phOf(itemId){ return PH.filter(x=>x.itemId===itemId); }
+
+/* 保存されずに終わった項目の写真を掃除 */
+async function purgeOrphans(){
+  if(!photoOK) return;
+  try{
+    const all=await phAll();
+    const alivePid=new Set(DB.projects.map(p=>p.id));
+    const aliveItem=new Set();
+    DB.projects.forEach(p=>p.items.forEach(i=>aliveItem.add(i.id)));
+    const dead=all.filter(x=>!alivePid.has(x.pid) || !aliveItem.has(x.itemId));
+    for(const d of dead) await phDel(d.id);
+  }catch(e){}
+}
+
+/* 画像を縮小してJPEGに変換（長辺1600px / 品質0.75） */
+function shrink(file, max=1600, q=0.75){
+  return new Promise((res,rej)=>{
+    const url=URL.createObjectURL(file);
+    const img=new Image();
+    img.onload=()=>{
+      let w=img.naturalWidth||img.width, h=img.naturalHeight||img.height;
+      const s=Math.min(1, max/Math.max(w,h));
+      w=Math.max(1,Math.round(w*s)); h=Math.max(1,Math.round(h*s));
+      const c=document.createElement('canvas'); c.width=w; c.height=h;
+      const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,w,h); g.drawImage(img,0,0,w,h);
+      c.toBlob(b=>{ URL.revokeObjectURL(url); b? res({blob:b,w,h}) : rej(new Error('変換に失敗')); },'image/jpeg',q);
+    };
+    img.onerror=()=>{ URL.revokeObjectURL(url); rej(new Error('この画像形式は読み込めません')); };
+    img.src=url;
+  });
+}
+const kb=n=> n>=1048576? (n/1048576).toFixed(1)+'MB' : Math.round(n/1024)+'KB';
+
+/* ---------- 画面状態 ---------- */
+let view='proj';
+let cat = CATS[0].id;
+
+/* ---------- UI ヘルパ ---------- */
+let toastT=null;
+function toast(m){
+  const el=$('#toast'); el.textContent=m; el.classList.add('on');
+  clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove('on'),1700);
+}
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function openSheet(title, bodyHTML, footHTML){
+  $('#shTitle').textContent=title; $('#shBody').innerHTML=bodyHTML; $('#shFoot').innerHTML=footHTML;
+  $('#mask').classList.add('on'); $('#sheet').classList.add('on');
+}
+function closeSheet(){
+  $('#mask').classList.remove('on'); $('#sheet').classList.remove('on');
+  // 保存されなかった項目に紐づく写真を掃除
+  purgeOrphans().then(loadPH).then(render).catch(()=>{});
+}
+$('#shClose').onclick=closeSheet; $('#mask').onclick=closeSheet;
+
+/* ---------- フィールド描画 ---------- */
+function fieldHTML(f, val){
+  const u = f.u? ` <span class="u">（${esc(f.u)}）</span>`:'';
+  const hint = f.hint? `<span class="u"> ${esc(f.hint)}</span>`:'';
+  let inp='';
+  if(f.t==='num')  inp=`<input type="number" inputmode="decimal" step="any" data-k="${f.k}" value="${esc(val)}" placeholder="${esc(f.ph||'')}">`;
+  else if(f.t==='sel') inp=`<select data-k="${f.k}">`+f.opts.map(o=>`<option value="${esc(o)}"${String(val)===o?' selected':''}>${o===''?'—':esc(o)}</option>`).join('')+`</select>`;
+  else if(f.t==='area') inp=`<textarea data-k="${f.k}" placeholder="${esc(f.ph||'')}">${esc(val)}</textarea>`;
+  else inp=`<input type="text" data-k="${f.k}" value="${esc(val)}" placeholder="${esc(f.ph||'')}">`;
+  return `<label class="f"><span>${esc(f.l)}${u}${hint}</span>${inp}</label>`;
+}
+function collect(root){
+  const o={};
+  $$('[data-k]',root).forEach(el=>{ const v=el.value.trim(); if(v!=='') o[el.dataset.k]=v; });
+  return o;
+}
+function allFields(type){ return COMMON.concat(TYPES[type].fields, TAIL); }
+
+/* ---------- 物件 ---------- */
+function newProject(){
+  const body = `
+    ${fieldHTML({k:'name',l:'物件名・お客様名',t:'text',ph:'例: 山田様邸'},'')}
+    ${fieldHTML({k:'maker',l:'建物メーカー・型式',t:'sel',opts:['','セキスイハイム','セキスイファミエス（リフォーム）','その他']},'セキスイハイム')}
+    ${fieldHTML({k:'addr',l:'住所・現場',t:'text'},'')}
+    ${fieldHTML({k:'date',l:'測定日',t:'text',ph:'YYYY-MM-DD'}, new Date().toISOString().slice(0,10))}
+    ${fieldHTML({k:'by',l:'測定者',t:'text'},'')}
+    ${fieldHTML({k:'memo',l:'メモ',t:'area'},'')}`;
+  openSheet('新しい物件', body, `<button class="btn wide pri" id="okNew">作成する</button>`);
+  $('#okNew').onclick=()=>{
+    const v=collect($('#shBody'));
+    if(!v.name){ toast('物件名を入れてください'); return; }
+    const p={id:uid(), ...v, items:[]};
+    DB.projects.unshift(p); DB.active=p.id; save(); closeSheet();
+    cat=CATS[0].id; loadPH().then(()=>go('input')); toast('物件を作成しました');
+  };
+}
+function editProject(id){
+  const p=DB.projects.find(x=>x.id===id); if(!p)return;
+  const body = `
+    ${fieldHTML({k:'name',l:'物件名・お客様名',t:'text'},p.name||'')}
+    ${fieldHTML({k:'maker',l:'建物メーカー・型式',t:'sel',opts:['','セキスイハイム','セキスイファミエス（リフォーム）','その他']},p.maker||'')}
+    ${fieldHTML({k:'addr',l:'住所・現場',t:'text'},p.addr||'')}
+    ${fieldHTML({k:'date',l:'測定日',t:'text'},p.date||'')}
+    ${fieldHTML({k:'by',l:'測定者',t:'text'},p.by||'')}
+    ${fieldHTML({k:'memo',l:'メモ',t:'area'},p.memo||'')}`;
+  openSheet('物件を編集', body,
+    `<button class="btn dngr" id="delP">削除</button><button class="btn wide pri" id="okP">保存</button>`);
+  $('#okP').onclick=()=>{ Object.assign(p, collect($('#shBody'))); save(); closeSheet(); render(); toast('保存しました'); };
+  $('#delP').onclick=async ()=>{
+    if(!confirm(`「${p.name}」を削除します。写真もすべて消えます。よろしいですか？`)) return;
+    DB.projects=DB.projects.filter(x=>x.id!==id);
+    if(DB.active===id) DB.active = DB.projects[0]? DB.projects[0].id : null;
+    save(); await purgeOrphans(); await loadPH(); closeSheet(); render(); toast('削除しました');
+  };
+}
+
+/* ---------- 項目 ---------- */
+function pickType(){
+  const list = Object.entries(TYPES).filter(([,v])=>v.cat===cat);
+  const body = `<div class="grid">`+list.map(([k,v])=>
+    `<button class="tybtn" data-ty="${k}">${esc(v.label)}${v.desc?`<small>${esc(v.desc)}</small>`:''}</button>`).join('')+`</div>`;
+  openSheet('部位を選ぶ', body, `<button class="btn wide" id="cx">キャンセル</button>`);
+  $('#cx').onclick=closeSheet;
+  $$('#shBody .tybtn').forEach(b=> b.onclick=()=> editItem(null, b.dataset.ty));
+}
+function editItem(itemId, type){
+  const p=P(); if(!p)return;
+  const it = itemId? p.items.find(i=>i.id===itemId) : null;
+  const ty = it? it.type : type;
+  const v  = it? it.v : {};
+  const T  = TYPES[ty];
+  // 新規でも写真をすぐ紐付けられるよう、先にIDを確保する
+  const myId = it? it.id : uid();
+
+  const phHTML = photoOK ? `
+    <div class="phbox">
+      <span class="lbl">📷 写真（あとで見返す用）</span>
+      <div class="phgrid" id="phGrid"></div>
+      <input type="file" id="phIn" accept="image/*" multiple style="display:none">
+      <button class="btn wide" id="phAdd" type="button">写真を撮る／選ぶ</button>
+    </div>` : `<div class="warnbar">この環境では写真を保存できません。</div>`;
+
+  const body = phHTML + allFields(ty).map(f=>fieldHTML(f, v[f.k]!==undefined? v[f.k]:'')).join('');
+  const foot = it
+    ? `<button class="btn dngr" id="delI">削除</button><button class="btn" id="cpI">複製</button><button class="btn wide pri" id="okI">保存</button>`
+    : `<button class="btn" id="cxI">戻る</button><button class="btn wide pri" id="okI">追加する</button>`;
+  openSheet(T.label, body, foot);
+  drawPhGrid(myId);
+
+  if($('#phAdd')) $('#phAdd').onclick=()=> $('#phIn').click();
+  if($('#phIn')) $('#phIn').onchange=async e=>{
+    const files=Array.from(e.target.files||[]); e.target.value='';
+    if(!files.length) return;
+    toast(`写真を処理中… (${files.length}枚)`);
+    for(const f of files){
+      try{
+        const {blob,w,h}=await shrink(f);
+        await phPut({id:uid(), pid:p.id, itemId:myId, blob, cap:'', ts:Date.now(), w, h, bytes:blob.size});
+      }catch(err){ toast('取り込み失敗: '+err.message); }
+    }
+    await loadPH(); drawPhGrid(myId); render(); toast('写真を追加しました');
+  };
+
+  $('#okI').onclick=()=>{
+    const val=collect($('#shBody'));
+    if(it){ it.v=val; }
+    else { p.items.push({id:myId, type:ty, cat:T.cat, v:val}); }
+    save(); closeSheet(); render(); toast(it?'保存しました':'追加しました');
+  };
+  if($('#cxI')) $('#cxI').onclick=pickType;
+  if($('#delI')) $('#delI').onclick=async ()=>{
+    if(!confirm('この項目を削除します。写真も一緒に消えます。よろしいですか？')) return;
+    p.items=p.items.filter(i=>i.id!==itemId); save();
+    for(const x of phOf(itemId)) await phDel(x.id);
+    await loadPH(); closeSheet(); render(); toast('削除しました');
+  };
+  if($('#cpI')) $('#cpI').onclick=()=>{
+    const val=collect($('#shBody'));
+    p.items.push({id:uid(), type:ty, cat:T.cat, v:JSON.parse(JSON.stringify(val))});
+    save(); closeSheet(); render(); toast('複製しました（写真は複製されません）');
+  };
+}
+
+/* 編集シート内の写真グリッド */
+function drawPhGrid(itemId){
+  const g=$('#phGrid'); if(!g) return;
+  const list=phOf(itemId);
+  g.innerHTML = list.map(x=>
+    `<div class="th" data-ph="${x.id}"><img src="${urlOf(x)}" alt="">${x.cap?`<div class="cap">${esc(x.cap)}</div>`:''}</div>`).join('');
+  $$('#phGrid .th').forEach(el=> el.onclick=()=> openViewer(el.dataset.ph, itemId));
+}
+
+/* 写真ビューア */
+let vCur=null, vItem=null;
+function openViewer(id, itemId){
+  const rec=PH.find(x=>x.id===id); if(!rec) return;
+  vCur=id; vItem=itemId;
+  const it=(P()||{items:[]}).items.find(i=>i.id===rec.itemId);
+  $('#vTitle').textContent = it? `${TYPES[it.type].label} ${locOf(it,' / ')}` : '写真';
+  $('#vImg').src=urlOf(rec);
+  $('#vCap').value=rec.cap||'';
+  $('#viewer').classList.add('on');
+}
+function closeViewer(){ $('#viewer').classList.remove('on'); $('#vImg').src=''; vCur=null; }
+$('#vClose').onclick=closeViewer;
+$('#vSave').onclick=async ()=>{
+  const rec=PH.find(x=>x.id===vCur); if(!rec) return;
+  rec.cap=$('#vCap').value.trim();
+  await phPut(rec); await loadPH();
+  if(vItem) drawPhGrid(vItem);
+  closeViewer(); render(); toast('メモを保存しました');
+};
+$('#vDel').onclick=async ()=>{
+  if(!vCur || !confirm('この写真を削除します。よろしいですか？')) return;
+  await phDel(vCur); await loadPH();
+  if(vItem) drawPhGrid(vItem);
+  closeViewer(); render(); toast('写真を削除しました');
+};
+function dupLast(){
+  const p=P(); if(!p)return;
+  const list=p.items.filter(i=>i.cat===cat);
+  if(!list.length){ toast('複製できる項目がありません'); return; }
+  const last=list[list.length-1];
+  editItem(null, last.type);
+  // 値をプリセット
+  setTimeout(()=>{ $$('#shBody [data-k]').forEach(el=>{ if(last.v[el.dataset.k]!==undefined) el.value=last.v[el.dataset.k]; }); },0);
+}
+
+/* ---------- 描画 ---------- */
+/* 位置ラベル：「南面」と入力＋方位「南」でも重複表示しない */
+function locOf(it, sep){
+  const a=[];
+  if(it.v.loc) a.push(it.v.loc);
+  if(it.v.dir && !String(it.v.loc||'').includes(it.v.dir)) a.push(it.v.dir+'面');
+  if(it.v.fl) a.push(it.v.fl);
+  return a.join(sep);
+}
+function summary(it){
+  const T=TYPES[it.type];
+  const parts=[];
+  T.fields.forEach(f=>{ if(it.v[f.k]) parts.push(`<b>${esc(f.l)}</b> ${esc(it.v[f.k])}${f.u?esc(f.u):''}`); });
+  return parts.length? parts.join(' ／ ') : '<span class="muted">未入力</span>';
+}
+function render(){
+  const p=P();
+  // header
+  $('#hTitle').textContent = p? (p.name||'（無題）') : '物件が未選択です';
+  $('#hSub').textContent   = p? [p.maker,p.date,p.by].filter(Boolean).join(' ・ ') || '—'
+                              : '「物件」タブから新規作成してください';
+  $('#hCount').textContent = p? `${p.items.length}件` : '0件';
+
+  // tabs
+  $('#catTabs').innerHTML = CATS.map(c=>{
+    const n = p? p.items.filter(i=>i.cat===c.id).length : 0;
+    return `<button class="tab${c.id===cat?' on':''}" data-c="${c.id}">${c.label}${n?`<span class="n">${n}</span>`:''}</button>`;
+  }).join('');
+  $$('#catTabs .tab').forEach(b=> b.onclick=()=>{ cat=b.dataset.c; if(view!=='input') go('input'); else render(); });
+
+  // storage warning
+  $('#storeWarn').innerHTML = storageOK? '' :
+    `<div class="warnbar">⚠️ この環境では端末への自動保存が使えません。入力後は必ず「出力」タブでJSONを保存してください。</div>`;
+
+  // 物件一覧
+  if(!DB.projects.length){
+    $('#projList').innerHTML=`<div class="empty">まだ物件がありません。<br>上のボタンから作成してください。</div>`;
+  }else{
+    $('#projList').innerHTML = DB.projects.map(x=>`
+      <div class="item">
+        <div class="t"><span class="ty">${esc(x.name||'（無題）')}</span>
+          ${x.id===DB.active?'<span class="chipdir" style="color:#4f9cf9;border-color:#4f9cf9">選択中</span>':''}</div>
+        <div class="vals">${esc([x.maker,x.addr,x.date,x.by].filter(Boolean).join(' ／ ')||'—')}<br>
+          <span class="muted">記録 ${x.items.length}件</span></div>
+        <div class="acts">
+          <button class="btn pri" data-sel="${x.id}">この物件を開く</button>
+          <button class="btn" data-ed="${x.id}">編集</button>
+        </div>
+      </div>`).join('');
+    $$('#projList [data-sel]').forEach(b=> b.onclick=()=>{ DB.active=b.dataset.sel; save(); loadPH().then(()=>go('input')); });
+    $$('#projList [data-ed]').forEach(b=> b.onclick=()=> editProject(b.dataset.ed));
+  }
+
+  // 項目一覧
+  if(!p){
+    $('#itemList').innerHTML=`<div class="empty">先に物件を選んでください。</div>`;
+  }else{
+    const list=p.items.filter(i=>i.cat===cat);
+    $('#itemList').innerHTML = list.length? list.map(it=>{
+      const T=TYPES[it.type];
+      const loc=locOf(it,' ・ ');
+      const ph=phOf(it.id);
+      const strip = ph.length? `<div class="strip">`+ph.map(x=>
+        `<div class="th" data-ph="${x.id}" data-it="${it.id}"><img src="${urlOf(x)}" alt="">${x.cap?`<div class="cap">${esc(x.cap)}</div>`:''}</div>`).join('')+`</div>` : '';
+      return `<div class="item">
+        <div class="t"><span class="ty">${esc(T.label)}</span><span class="lo">${esc(loc||'位置未記入')}</span>
+          ${ph.length?`<span class="chipdir">📷${ph.length}</span>`:''}</div>
+        <div class="vals">${summary(it)}</div>
+        ${it.v.note?`<div class="muted" style="margin-top:6px">📝 ${esc(it.v.note)}</div>`:''}
+        ${strip}
+        <div class="acts"><button class="btn" data-ei="${it.id}">編集</button></div>
+      </div>`;
+    }).join('') : `<div class="empty">この分類にはまだ記録がありません。<br>下のボタンから追加してください。</div>`;
+    $$('#itemList [data-ei]').forEach(b=> b.onclick=()=> editItem(b.dataset.ei));
+    $$('#itemList .th[data-ph]').forEach(el=> el.onclick=()=> openViewer(el.dataset.ph, null));
+  }
+
+  if(view==='out') renderOut();
+}
+function go(v){
+  view=v;
+  $$('nav button').forEach(b=> b.classList.toggle('on', b.dataset.v===v));
+  $$('.view').forEach(s=> s.classList.remove('on'));
+  $('#v-'+v).classList.add('on');
+  window.scrollTo(0,0);
+  render();
+}
+$$('nav button').forEach(b=> b.onclick=()=> go(b.dataset.v));
+$('#btnNewProj').onclick=newProject;
+$('#btnAdd').onclick=()=>{ if(!P()){ toast('先に物件を選んでください'); go('proj'); return; } pickType(); };
+$('#btnDup').onclick=dupLast;
+
+/* ---------- 出力 ---------- */
+/* 写真ファイル名を採番（Markdown・JSON・ZIPで同じ名前を使う） */
+function sanitize(s){ return String(s).replace(/[\\\/:*?"<>|\s]+/g,'_').replace(/_+/g,'_').replace(/^_|_$/g,''); }
+function photoNames(){
+  const p=P(); const map={}; if(!p) return map;
+  let n=0;
+  p.items.forEach(it=>{
+    const T=TYPES[it.type];
+    const list=phOf(it.id);
+    list.forEach((x,i)=>{
+      n++;
+      const loc=locOf(it,'_');
+      const base=`P${String(n).padStart(2,'0')}_${T.label}${loc?'_'+loc:''}${list.length>1?'_'+(i+1):''}`;
+      map[x.id]='photos/'+sanitize(base)+'.jpg';
+    });
+  });
+  return map;
+}
+function photoRefs(itemId, names){
+  return phOf(itemId).map(x=> names[x.id] + (x.cap? `（${x.cap}）` : ''));
+}
+function buildJSON(){
+  const p=P(); if(!p) return null;
+  const names=photoNames();
+  return {
+    schemaVersion:1,
+    形式:'採寸レコーダー / 現地実測データ',
+    単位:{長さ:'mm', 勾配:'寸（10に対する垂直寸法）', 個数:'個・本・枚'},
+    基準:{
+      高さ:'特記なき限り GL（地盤面）からの高さ。「その階のFLから」と明記されたものは床面基準。',
+      出寸法:'特記なき限り 外壁の外面からの水平距離。',
+      水平位置:'各項目の「基準端」に記載した建物の角・端部からの水平距離。'
+    },
+    物件:{名称:p.name||'', メーカー型式:p.maker||'', 住所:p.addr||'', 測定日:p.date||'', 測定者:p.by||'', メモ:p.memo||''},
+    測定項目: p.items.map(it=>{
+      const T=TYPES[it.type];
+      const o={ 分類:(CATS.find(c=>c.id===T.cat)||{}).label, 部位:T.label, id:it.id, 値:{} };
+      allFields(it.type).forEach(f=>{
+        if(it.v[f.k]===undefined || it.v[f.k]==='') return;
+        const key = f.u? `${f.l}(${f.u})` : f.l;
+        o.値[key] = (f.t==='num' && !isNaN(parseFloat(it.v[f.k]))) ? parseFloat(it.v[f.k]) : it.v[f.k];
+      });
+      const ph=phOf(it.id);
+      if(ph.length) o.写真 = ph.map(x=>({ファイル:names[x.id], メモ:x.cap||''}));
+      return o;
+    })
+  };
+}
+function buildMD(){
+  const p=P(); if(!p) return '';
+  const names=photoNames();
+  const nPhoto=Object.keys(names).length;
+  const L=[];
+  L.push(`# 現地採寸データ：${p.name||'（無題）'}`);
+  L.push('');
+  L.push(`| 項目 | 内容 |`,`|---|---|`);
+  L.push(`| メーカー・型式 | ${p.maker||'—'} |`);
+  L.push(`| 住所・現場 | ${p.addr||'—'} |`);
+  L.push(`| 測定日 | ${p.date||'—'} |`);
+  L.push(`| 測定者 | ${p.by||'—'} |`);
+  if(p.memo) L.push(`| メモ | ${p.memo.replace(/\n/g,' ')} |`);
+  L.push('');
+  L.push('## 図面化にあたっての読み取りルール');
+  L.push('- 数値の単位はすべて **mm**。屋根勾配のみ「寸」（水平10に対する垂直寸法）。');
+  L.push('- 高さは特記なき限り **GL（地盤面）からの高さ**。「その階のFLから」と書かれた値のみ床面基準。');
+  L.push('- 「出寸法」は特記なき限り **外壁の外面からの水平距離**。');
+  L.push('- 水平位置は各項目の「基準端」に書かれた建物の角・端部からの距離。');
+  L.push('- 記載のない寸法は未計測。推定で埋めず、必要なら不足として指摘すること。');
+  if(nPhoto) L.push(`- 「参照写真」欄のファイル名は同梱の photos/ フォルダの現況写真（全${nPhoto}枚）に対応する。寸法が読み取れない箇所は写真を参照すること。`);
+  L.push('');
+
+  CATS.forEach(c=>{
+    const list=p.items.filter(i=>i.cat===c.id);
+    if(!list.length) return;
+    L.push(`## ${c.label}`);
+    L.push('');
+    list.forEach((it,idx)=>{
+      const T=TYPES[it.type];
+      const loc=locOf(it,' / ');
+      L.push(`### ${idx+1}. ${T.label}${loc?`（${loc}）`:''}`);
+      L.push('');
+      L.push('| 寸法・項目 | 値 |');
+      L.push('|---|---|');
+      T.fields.forEach(f=>{
+        if(!it.v[f.k]) return;
+        L.push(`| ${f.l}${f.u?`（${f.u}）`:''} | ${it.v[f.k]} |`);
+      });
+      const refs=photoRefs(it.id, names);
+      if(refs.length)   L.push(`| 参照写真 | ${refs.join('、')} |`);
+      if(it.v.photo)    L.push(`| 写真番号（手記入） | ${it.v.photo} |`);
+      if(it.v.note)     L.push(`| 備考 | ${it.v.note.replace(/\n/g,' ')} |`);
+      L.push('');
+    });
+  });
+
+  const miss=checkMissing();
+  L.push('## 未計測・確認が必要な箇所');
+  L.push('');
+  if(!miss.length) L.push('- 主要項目に未入力なし。');
+  else miss.forEach(m=> L.push(`- ${m}`));
+  L.push('');
+  L.push('---');
+  L.push('以上の実測値をもとに、平面図・立面図を作図してください。矛盾や不足がある場合は先に指摘してください。');
+  return L.join('\n');
+}
+/* 主要項目の抜けチェック */
+const REQUIRED = {
+  outline:['W','D','eave'], noki:['out'], kelaba:['out'],
+  porch:['w','d','fh'], hisashi:['out','w','h'],
+  mado:['w','h','sill'], demado:['w','h','out','sill'], genkan:['w','h'],
+  katteguchi:['w','h'], yane:['shape','kobai'], balcony:['w','out','hh'],
+  parapet:['h'], kabe_sp:['len','h'], toi:['td'], vent:['size','y'],
+  kyuto:['w','h','d'], sleeve:['d','y'], gaibu:['y'], solar:['n'],
+};
+function checkMissing(){
+  const p=P(); if(!p) return [];
+  const out=[];
+  if(!p.items.some(i=>i.type==='outline')) out.push('「建物概要」が未記録（総幅・総奥行・軒高が不明）');
+  if(!p.items.some(i=>i.type==='yane'))    out.push('「屋根」が未記録（形状・勾配が不明）');
+  p.items.forEach(it=>{
+    const req=REQUIRED[it.type]||[]; const T=TYPES[it.type];
+    const miss=req.filter(k=>!it.v[k]);
+    if(miss.length){
+      const loc=locOf(it,'/')||'位置未記入';
+      const names=miss.map(k=>(T.fields.find(f=>f.k===k)||{l:k}).l).join('・');
+      out.push(`${T.label}（${loc}）: ${names} が未入力`);
+    }
+    const NEEDLOC = !['gen'].includes(T.cat) && !['yane','parapet','solar'].includes(it.type);
+    if(NEEDLOC && !it.v.loc && !it.v.dir) out.push(`${T.label}: 位置・方位が未記入のため配置が特定できない`);
+  });
+  return out;
+}
+function renderOut(){
+  const p=P();
+  if(!p){ $('#preMd').textContent='物件が未選択です。'; $('#preJson').textContent=''; $('#chkCard').innerHTML=''; return; }
+  $('#preMd').textContent   = buildMD();
+  $('#preJson').textContent = JSON.stringify(buildJSON(), null, 2);
+  const bytes=PH.reduce((a,x)=>a+(x.bytes||0),0);
+  $('#phStat').textContent = PH.length? `写真 ${PH.length}枚 / 合計 ${kb(bytes)}` : '写真はまだありません。';
+  const miss=checkMissing();
+  $('#chkCard').innerHTML = `<h3>抜けチェック（${miss.length}件）</h3>` +
+    (miss.length? `<div class="vals muted">${miss.map(m=>'・'+esc(m)).join('<br>')}</div>`
+                : `<div class="muted" style="color:var(--ok)">主要項目に未入力はありません。</div>`);
+}
+function fname(ext){
+  const p=P(); const n=(p&&p.name?p.name:'採寸').replace(/[\\/:*?"<>|\s]/g,'_');
+  const d=(p&&p.date? p.date : new Date().toISOString().slice(0,10)).replace(/-/g,'');
+  return `${n}_${d}_採寸.${ext}`;
+}
+function download(text, name, mime){
+  const b=new Blob([text],{type:mime+';charset=utf-8'});
+  const u=URL.createObjectURL(b); const a=document.createElement('a');
+  a.href=u; a.download=name; document.body.appendChild(a); a.click();
+  setTimeout(()=>{URL.revokeObjectURL(u); a.remove();},400);
+}
+async function copy(text){
+  try{ await navigator.clipboard.writeText(text); toast('コピーしました'); }
+  catch(e){
+    const t=document.createElement('textarea'); t.value=text; t.style.position='fixed'; t.style.opacity='0';
+    document.body.appendChild(t); t.select();
+    try{ document.execCommand('copy'); toast('コピーしました'); }catch(e2){ toast('コピーできませんでした'); }
+    t.remove();
+  }
+}
+$('#btnCopyMd').onclick   = ()=> copy(buildMD());
+$('#btnCopyJson').onclick = ()=> copy(JSON.stringify(buildJSON(),null,2));
+$('#btnDlMd').onclick     = ()=> download(buildMD(), fname('md'), 'text/markdown');
+$('#btnDlJson').onclick   = ()=> download(JSON.stringify(exportAll(),null,2), fname('json'), 'application/json');
+
+/* JSONは「再読込できる生データ」＋「AI用の整形データ」を両方入れる */
+function exportAll(){
+  const p=P(); const names=photoNames();
+  return { schemaVersion:1, 種別:'採寸レコーダー保存データ',
+           _raw:{ projects: p? [p] : [], active: p? p.id : null,
+                  photos: PH.map(x=>({id:x.id, itemId:x.itemId, file:names[x.id], cap:x.cap||'', ts:x.ts, w:x.w, h:x.h})) },
+           図面用: buildJSON() };
+}
+
+/* ============================================================
+   ZIP（無圧縮 store 方式）— 外部ライブラリ不要
+   ============================================================ */
+const CRCT=(()=>{ const t=new Uint32Array(256);
+  for(let i=0;i<256;i++){ let c=i; for(let k=0;k<8;k++) c = c&1 ? 0xEDB88320^(c>>>1) : c>>>1; t[i]=c>>>0; } return t; })();
+function crc32(u8){ let c=0xFFFFFFFF; for(let i=0;i<u8.length;i++) c=CRCT[(c^u8[i])&0xFF]^(c>>>8); return (c^0xFFFFFFFF)>>>0; }
+
+function makeZip(files){ // files: [{name, data:Uint8Array}]
+  const enc=new TextEncoder(); const local=[], central=[]; let off=0;
+  files.forEach(f=>{
+    const nb=enc.encode(f.name), crc=crc32(f.data), sz=f.data.length;
+    const lh=new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true); lh.setUint16(4,20,true); lh.setUint16(6,0x0800,true);
+    lh.setUint32(14,crc,true); lh.setUint32(18,sz,true); lh.setUint32(22,sz,true);
+    lh.setUint16(26,nb.length,true);
+    local.push(new Uint8Array(lh.buffer), nb, f.data);
+    const cd=new DataView(new ArrayBuffer(46));
+    cd.setUint32(0,0x02014b50,true); cd.setUint16(4,20,true); cd.setUint16(6,20,true); cd.setUint16(8,0x0800,true);
+    cd.setUint32(16,crc,true); cd.setUint32(20,sz,true); cd.setUint32(24,sz,true);
+    cd.setUint16(28,nb.length,true); cd.setUint32(42,off,true);
+    central.push(new Uint8Array(cd.buffer), nb);
+    off += 30 + nb.length + sz;
+  });
+  const cdSize=central.reduce((a,b)=>a+b.length,0);
+  const eo=new DataView(new ArrayBuffer(22));
+  eo.setUint32(0,0x06054b50,true);
+  eo.setUint16(8,files.length,true); eo.setUint16(10,files.length,true);
+  eo.setUint32(12,cdSize,true); eo.setUint32(16,off,true);
+  return new Blob([...local,...central,new Uint8Array(eo.buffer)],{type:'application/zip'});
+}
+function readZip(buf){ // -> [{name, data:Uint8Array}]
+  const u8=new Uint8Array(buf), dv=new DataView(buf), dec=new TextDecoder('utf-8');
+  let eocd=-1;
+  for(let i=u8.length-22;i>=0 && i>u8.length-66000;i--){ if(dv.getUint32(i,true)===0x06054b50){ eocd=i; break; } }
+  if(eocd<0) throw new Error('ZIPとして読めません');
+  const n=dv.getUint16(eocd+10,true); let p=dv.getUint32(eocd+16,true);
+  const out=[];
+  for(let i=0;i<n;i++){
+    if(dv.getUint32(p,true)!==0x02014b50) throw new Error('ZIP構造が壊れています');
+    const method=dv.getUint16(p+10,true), sz=dv.getUint32(p+24,true);
+    const nl=dv.getUint16(p+28,true), el=dv.getUint16(p+30,true), cl=dv.getUint16(p+32,true);
+    const lo=dv.getUint32(p+42,true);
+    const name=dec.decode(u8.subarray(p+46,p+46+nl));
+    const lnl=dv.getUint16(lo+26,true), lel=dv.getUint16(lo+28,true);
+    const start=lo+30+lnl+lel;
+    if(method!==0) throw new Error('圧縮されたZIPには未対応です（このアプリが書き出したZIPを使ってください）');
+    out.push({name, data:u8.slice(start,start+sz)});
+    p += 46+nl+el+cl;
+  }
+  return out;
+}
+
+$('#btnZip').onclick = async ()=>{
+  const p=P(); if(!p){ toast('物件が未選択です'); return; }
+  toast('ZIPを作成中…');
+  try{
+    const enc=new TextEncoder();
+    const names=photoNames();
+    const files=[
+      {name:'採寸データ.md',   data:enc.encode(buildMD())},
+      {name:'採寸データ.json', data:enc.encode(JSON.stringify(exportAll(),null,2))},
+    ];
+    for(const x of PH){
+      const ab=await x.blob.arrayBuffer();
+      files.push({name:names[x.id]||('photos/'+x.id+'.jpg'), data:new Uint8Array(ab)});
+    }
+    const blob=makeZip(files);
+    const u=URL.createObjectURL(blob); const a=document.createElement('a');
+    a.href=u; a.download=fname('zip'); document.body.appendChild(a); a.click();
+    setTimeout(()=>{URL.revokeObjectURL(u); a.remove();},600);
+    toast(`ZIPを保存しました（写真${PH.length}枚）`);
+  }catch(e){ alert('ZIP作成に失敗しました：'+e.message); }
+};
+
+$('#btnImport').onclick = ()=> $('#fileIn').click();
+$('#fileIn').onchange = async e=>{
+  const f=e.target.files[0]; e.target.value=''; if(!f) return;
+  try{
+    let json=null, blobs={};
+    if(/\.zip$/i.test(f.name)){
+      const entries=readZip(await f.arrayBuffer());
+      const jf=entries.find(x=>/\.json$/i.test(x.name));
+      if(!jf) throw new Error('ZIP内にJSONが見つかりません');
+      json=JSON.parse(new TextDecoder('utf-8').decode(jf.data));
+      entries.filter(x=>/^photos\//i.test(x.name)).forEach(x=>{ blobs[x.name]=new Blob([x.data],{type:'image/jpeg'}); });
+    }else{
+      json=JSON.parse(await f.text());
+    }
+    const src = json._raw? json._raw.projects : (json.projects||null);
+    if(!src || !Array.isArray(src) || !src.length) throw new Error('形式が違います');
+    const meta = (json._raw && json._raw.photos) || [];
+    const p=src[0]; p.id=uid();
+    DB.projects.unshift(p); DB.active=p.id; save();
+    let restored=0;
+    if(photoOK){
+      for(const m of meta){
+        const b=blobs[m.file]; if(!b) continue;
+        await phPut({id:uid(), pid:p.id, itemId:m.itemId, blob:b, cap:m.cap||'', ts:m.ts||Date.now(), w:m.w, h:m.h, bytes:b.size});
+        restored++;
+      }
+    }
+    await loadPH(); render(); go('input');
+    toast(`読み込みました（写真${restored}枚）`);
+  }catch(err){ alert('読み込めませんでした：'+err.message); }
+};
+
+/* ---------- 起動 ---------- */
+if(DB.active && !DB.projects.some(p=>p.id===DB.active)) DB.active = DB.projects[0]? DB.projects[0].id : null;
+go(DB.active? 'input' : 'proj');
+purgeOrphans().then(loadPH).then(render).catch(()=>{ photoOK=false; });
+
+/* テスト用フック（headless検証で使用） */
+window.__app = { get DB(){return DB;}, get PH(){return PH;}, buildMD, buildJSON, checkMissing, TYPES, CATS,
+  photoNames, exportAll, makeZip, readZip, loadPH, shrink, phPut, purgeOrphans,
+  async addPhoto(itemId, dataURL, cap){
+    const b=await (await fetch(dataURL)).blob();
+    const {blob,w,h}=await shrink(new File([b],'t.png',{type:b.type}));
+    await phPut({id:uid(), pid:DB.active, itemId, blob, cap:cap||'', ts:Date.now(), w, h, bytes:blob.size});
+    await loadPH(); render();
+  },
+  addItem(type, v){ const p=P(); p.items.push({id:uid(),type,cat:TYPES[type].cat,v}); save(); render(); },
+  addProject(o){ const p={id:uid(), items:[], ...o}; DB.projects.unshift(p); DB.active=p.id; save(); render(); return p.id; } };
+</script>
+</body>
+</html>
