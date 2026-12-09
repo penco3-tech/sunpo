@@ -224,6 +224,8 @@ pre.out{background:var(--card2);border:1px solid var(--line);border-radius:10px;
 <div class="toast" id="toast"></div>
 
 <script>
+// 端末の現地時刻で YYYY-MM-DD を返す（toISOString はUTCなので日本時間0〜9時に前日になる）
+function localDate(d=new Date()){const z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`;}
 "use strict";
 /* ============================================================
    採寸レコーダー — セキスイハイム／ファミエス 現地採寸用
@@ -612,7 +614,7 @@ function newProject(){
     ${fieldHTML({k:'name',l:'物件名・お客様名',t:'text',ph:'例: 山田様邸'},'')}
     ${fieldHTML({k:'maker',l:'建物メーカー・型式',t:'sel',opts:['','セキスイハイム','セキスイファミエス（リフォーム）','その他']},'セキスイハイム')}
     ${fieldHTML({k:'addr',l:'住所・現場',t:'text'},'')}
-    ${fieldHTML({k:'date',l:'測定日',t:'text',ph:'YYYY-MM-DD'}, new Date().toISOString().slice(0,10))}
+    ${fieldHTML({k:'date',l:'測定日',t:'text',ph:'YYYY-MM-DD'}, localDate())}
     ${fieldHTML({k:'by',l:'測定者',t:'text'},'')}
     ${fieldHTML({k:'memo',l:'メモ',t:'area'},'')}`;
   openSheet('新しい物件', body, `<button class="btn wide pri" id="okNew">作成する</button>`);
@@ -994,7 +996,7 @@ function renderOut(){
 }
 function fname(ext){
   const p=P(); const n=(p&&p.name?p.name:'採寸').replace(/[\\/:*?"<>|\s]/g,'_');
-  const d=(p&&p.date? p.date : new Date().toISOString().slice(0,10)).replace(/-/g,'');
+  const d=(p&&p.date? p.date : localDate()).replace(/-/g,'');
   return `${n}_${d}_採寸.${ext}`;
 }
 function download(text, name, mime){
